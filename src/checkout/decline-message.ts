@@ -10,7 +10,9 @@ export function declineMessage(code: DeclineCode): string {
       return t("decline.funds");
     case "expired_card":
       return t("decline.expired");
+    // Suspected fraud reads like any other declined card, so it reveals no fraud signal (spec 3.2 §4).
     case "authentication_failed":
+    case "suspected_fraud":
       return t("decline.generic");
     default:
       return t("decline.unknown");
