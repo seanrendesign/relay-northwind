@@ -1,13 +1,15 @@
 # Relay's gate. On every pull request it finds the calls that need a person, routes each one to the person who
 # answers it, and holds the merge until they have: the check named Relay, which main's rules require.
 #
-# It runs Relay's rules and code from the default branch, never from the pull request (pull_request_target), so a
-# change can't rewrite the rules it's judged by. It reads the pull request's code with git as data and runs none of it.
+# It runs when relay-signal.yml finishes on a pull request (workflow_run) and when someone comments. Both run the
+# workflow, the code and the rules from the default branch, never from the pull request, so a change can't rewrite
+# the rules it's judged by. It reads the pull request's code with git as data and runs none of it.
 name: Relay
 
 on:
-  pull_request_target:
-    types: [opened, synchronize, reopened, edited, ready_for_review]
+  workflow_run:
+    workflows: [Relay signal]
+    types: [completed]
   issue_comment:
     types: [created, edited]
 
@@ -18,15 +20,16 @@ permissions:
   pull-requests: write
 
 concurrency:
-  group: relay-${{ github.event.pull_request.number || github.event.issue.number }}
+  group: relay-${{ github.event.workflow_run.pull_requests[0].number || github.event.issue.number || github.event.workflow_run.head_branch }}
   cancel-in-progress: false
 
 jobs:
   gate:
     name: Route calls
-    # A reply that starts with /relay, or a tick in Relay's own comment. Relay's own edits start no run.
+    # A pull request that changed, a reply that starts with /relay, or a tick in Relay's own comment. Relay's own
+    # edits start no run.
     if: >-
-      github.event_name == 'pull_request_target' ||
+      (github.event_name == 'workflow_run' && github.event.workflow_run.event == 'pull_request') ||
       (github.event.issue.pull_request && github.event.sender.type != 'Bot' && (
         (github.event.action == 'created' && startsWith(github.event.comment.body, '/relay')) ||
         (github.event.action == 'edited' && github.event.comment.user.login == 'github-actions[bot]')))

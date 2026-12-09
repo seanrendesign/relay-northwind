@@ -2,6 +2,7 @@
 // shows. Runs with node --test, in this folder and in the demo repository (tests.yml).
 import assert from "node:assert/strict";
 import { test } from "node:test";
+import { numberOf } from "./check.mjs";
 import {
   agentCalls,
   applyEvent,
@@ -179,4 +180,20 @@ test("the whole gate: shown, ticked by a stand-in, recorded and kept in the comm
   const check = renderCheck({ ...second, team, blob: "b", link: "l", changed: new Set(["db/migrations/0143_drop.sql"]) });
   assert.equal(check.annotations.length, 1);
   assert.equal(check.annotations[0].start_line, 2);
+});
+
+test("/relay alone asks Relay to read the pull request again, and answers nothing", () => {
+  const state = { v: 1, answers: {}, history: [] };
+  const result = applyEvent({ calls: [], state, event: { kind: "reply", text: "/relay", sender: "anyone" }, team: {}, now: "2026-12-09T12:00:00Z" });
+  assert.equal(result.reaction, "eyes");
+  assert.deepEqual(state, { v: 1, answers: {}, history: [] });
+});
+
+test("a finished signal run names its pull request, and one from a fork is found by its branch", async () => {
+  const client = { pullsFrom: async (head) => (head === "a-fork:patch-1" ? [{ number: 7 }] : []) };
+  assert.equal(await numberOf(client, { workflow_run: { pull_requests: [{ number: 3 }] } }), 3);
+  const fork = { pull_requests: [], head_branch: "patch-1", head_repository: { owner: { login: "a-fork" } } };
+  assert.equal(await numberOf(client, { workflow_run: fork }), 7);
+  assert.equal(await numberOf(client, { issue: { number: 5, pull_request: {} } }), 5);
+  assert.equal(await numberOf(client, { issue: { number: 5 } }), null, "a comment on an issue isn't a pull request");
 });

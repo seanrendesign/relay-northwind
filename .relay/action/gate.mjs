@@ -300,6 +300,8 @@ export function applyEvent({ calls, state, event, team, now }) {
     return result;
   }
 
+  // /relay alone asks Relay to read the pull request again, which it has just done.
+  if (/^\/relay$/i.test(event.text.trim())) return { ...result, reaction: "eyes" };
   // A reply: /relay, the call's number or id, then an option's letter or the person's own words.
   const m = event.text.trim().match(/^\/relay\s+(\S+)\s*([\s\S]*)$/i);
   const call = m && (calls[Number(m[1]) - 1] ?? calls.find((c) => c.id === m[1]));

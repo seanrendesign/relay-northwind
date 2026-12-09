@@ -1,0 +1,20 @@
+# Tells Relay that a pull request changed, and nothing more: it holds no permissions and runs nothing from the pull
+# request. When it finishes, relay.yml runs Relay itself from the default branch (workflow_run). GitHub blocks
+# pull_request_target on public repositories by default, so the gate doesn't use it.
+name: Relay signal
+
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+
+permissions: {}
+
+jobs:
+  signal:
+    name: Hand to Relay
+    runs-on: ubuntu-latest
+    timeout-minutes: 1
+    steps:
+      - run: echo "Pull request $NUMBER changed. Relay reads it from the default branch."
+        env:
+          NUMBER: ${{ github.event.pull_request.number }}

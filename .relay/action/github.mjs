@@ -31,6 +31,7 @@ export function makeClient({ token, repo, api = "https://api.github.com" }) {
   const r = `/repos/${repo}`;
   return {
     pull: (n) => one("GET", `${r}/pulls/${n}`),
+    pullsFrom: (head) => one("GET", `${r}/pulls?state=open&head=${encodeURIComponent(head)}&per_page=5`),
     comments: (n) => all(`${r}/issues/${n}/comments?per_page=100`),
     comment: (n, body) => one("POST", `${r}/issues/${n}/comments`, { body }),
     editComment: (id, body) => one("PATCH", `${r}/issues/comments/${id}`, { body }),
