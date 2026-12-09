@@ -1,0 +1,6 @@
+{
+  "you": { "name": "You", "role": "Engineer" },
+  "maya": { "name": "Maya", "role": "Product manager", "decides": "product calls and what customers read at checkout" },
+  "priya": { "name": "Priya", "role": "Payments code owner", "handle": "@priya" },
+  "leo": { "name": "Leo", "role": "Support lead" }
+}

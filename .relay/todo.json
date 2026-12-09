@@ -1,0 +1,23 @@
+[
+  {
+    "id": "fraud",
+    "title": "Fraud decline message",
+    "prompt": "Show a safe message when a bank flags suspected fraud. Follow spec 3.2.",
+    "branch": "relay/fraud-decline-copy",
+    "from": "maya"
+  },
+  {
+    "id": "retry",
+    "title": "3DS timeout retry",
+    "prompt": "Retry the 3D Secure check when the bank times out.",
+    "branch": "relay/3ds-retry",
+    "from": "priya"
+  },
+  {
+    "id": "coupons",
+    "title": "Drop legacy coupons",
+    "prompt": "Remove the legacy coupons table. Nothing should read it anymore.",
+    "branch": "relay/drop-coupons-legacy",
+    "from": "priya"
+  }
+]

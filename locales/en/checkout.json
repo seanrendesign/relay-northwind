@@ -1,0 +1,6 @@
+{
+  "decline.funds": "Your card doesn't have enough funds. Try another card.",
+  "decline.expired": "Your card has expired. Try another card.",
+  "decline.generic": "Your card was declined. Try another card or contact your bank.",
+  "decline.unknown": "Something went wrong with your payment. Try again in a few minutes."
+}

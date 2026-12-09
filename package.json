@@ -1,0 +1,9 @@
+{
+  "name": "northwind-checkout",
+  "private": true,
+  "type": "module",
+  "description": "Sample repository for Relay's demo runs. Northwind, its people and its code are made up.",
+  "scripts": {
+    "test": "node --experimental-strip-types --test \"src/**/*.test.ts\""
+  }
+}
