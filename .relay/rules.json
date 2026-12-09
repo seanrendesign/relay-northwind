@@ -1,0 +1,20 @@
+[
+  {
+    "id": "customer-words",
+    "paths": ["/locales/"],
+    "kind": "decide",
+    "question": "Customers will read these words at checkout. Ship them as they are?",
+    "go": "Ship them",
+    "hold": "Not yet"
+  },
+  {
+    "id": "relay-rules",
+    "paths": ["/.relay/", "/.github/"],
+    "kind": "confirm",
+    "to": "you",
+    "why": "Relay's rules and workflows are the engineer's, and every pull request runs under them once this merges.",
+    "question": "This changes Relay's own rules or workflows. Merge the change?",
+    "go": "Merge it",
+    "hold": "Not yet"
+  }
+]

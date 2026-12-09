@@ -1,0 +1,5 @@
+# Who owns what, in CODEOWNERS form, with people named as in team.json: the last line that matches a path wins.
+# Relay routes a call where the code and the spec disagree to the owner of that code. Northwind's people are made
+# up and aren't on GitHub, so they're named here rather than in .github/CODEOWNERS.
+/src/payments/ priya
+/db/ priya

@@ -1,0 +1,45 @@
+# Relay's gate. On every pull request it finds the calls that need a person, routes each one to the person who
+# answers it, and holds the merge until they have: the check named Relay, which main's rules require.
+#
+# It runs Relay's rules and code from the default branch, never from the pull request (pull_request_target), so a
+# change can't rewrite the rules it's judged by. It reads the pull request's code with git as data and runs none of it.
+name: Relay
+
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened, edited, ready_for_review]
+  issue_comment:
+    types: [created, edited]
+
+permissions:
+  contents: read
+  checks: write
+  issues: write
+  pull-requests: write
+
+concurrency:
+  group: relay-${{ github.event.pull_request.number || github.event.issue.number }}
+  cancel-in-progress: false
+
+jobs:
+  gate:
+    name: Route calls
+    # A reply that starts with /relay, or a tick in Relay's own comment. Relay's own edits start no run.
+    if: >-
+      github.event_name == 'pull_request_target' ||
+      (github.event.issue.pull_request && github.event.sender.type != 'Bot' && (
+        (github.event.action == 'created' && startsWith(github.event.comment.body, '/relay')) ||
+        (github.event.action == 'edited' && github.event.comment.user.login == 'github-actions[bot]')))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.repository.default_branch }}
+          fetch-depth: 0
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+      - run: node .relay/action/check.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
