@@ -18,15 +18,17 @@ answered for whom.
    that code's owner, and anything that can't be undone to the engineer (`.relay/team.json`, `.relay/owners`,
    `.relay/rules.json`).
 4. Relay posts one comment with every call. A person answers by ticking an option, or by replying `/relay 1` and
-   their own words, which the agent then reads back as an option to tick.
+   their own words, which the agent then reads back as an option to tick. `/relay` alone makes Relay read the pull
+   request again.
 5. The check named Relay asks for action until every call is answered and the code does what was picked. main
    requires it, so nothing merges before then.
 
 ## How it's built
 
-- `.github/workflows/relay.yml` runs on `pull_request_target` and on comments. It runs Relay's code and rules from
-  main, never from the pull request, so a change can't rewrite the rules it's judged by. It reads the pull request's
-  code with git and runs none of it.
+- `.github/workflows/relay-signal.yml` runs on each pull request with no permissions, and only says that it changed.
+  When it finishes, `.github/workflows/relay.yml` runs from main, as it does on comments: the workflow, Relay's code
+  and its rules are never the pull request's own, so a change can't rewrite the rules it's judged by. It reads the
+  pull request's code with git and runs none of it.
 - `.relay/action/gate.mjs` is the gate: functions over the description, the diff and the answers, with no GitHub in
   them, so its tests run anywhere (`node --test ".relay/action/*.test.mjs"`).
 - An answer covers the call as it was shown. If the call changes after someone answered, it opens again.

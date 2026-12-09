@@ -1,6 +1,6 @@
-// The gate as GitHub runs it (.github/workflows/relay.yml): read the event, read the pull request's change with git,
-// run the gate, and write its answer back: Relay's comment in the conversation, and the check named Relay on the
-// latest commit, which the branch's rules require before anything merges into main.
+// The gate as GitHub runs it (.github/workflows/relay.yml, from the default branch): read the event, read the pull
+// request's change with git, run the gate, and write its answer back: Relay's comment in the conversation, and the
+// check named Relay on the latest commit, which the branch's rules require before anything merges into main.
 import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { appendFileSync, mkdtempSync, readFileSync } from "node:fs";
@@ -50,6 +50,20 @@ export function eventOf(name, payload, stickyId) {
   return { kind: "change" };
 }
 
+// Which pull request an event is about: one of its own events, a comment on it, or the signal workflow finishing
+// (workflow_run). A finished signal lists a pull request from this repository; one from a fork is found by the
+// branch it came from.
+export async function numberOf(client, payload) {
+  if (payload.pull_request) return payload.pull_request.number;
+  if (payload.issue) return payload.issue.pull_request ? payload.issue.number : null;
+  const signal = payload.workflow_run;
+  if (!signal) return null;
+  if (signal.pull_requests?.length) return signal.pull_requests[0].number;
+  const owner = signal.head_repository?.owner?.login;
+  if (!owner || !signal.head_branch) return null;
+  return (await client.pullsFrom(`${owner}:${signal.head_branch}`))[0]?.number ?? null;
+}
+
 const hash = (value) => createHash("sha256").update(JSON.stringify(value)).digest("hex").slice(0, 16);
 
 // The check named Relay on the pull request's latest commit. A new run when the calls change, so each call's
@@ -65,7 +79,7 @@ async function writeCheck(client, { sha, calls, verdict, output, link, now }) {
 }
 
 export async function run({ client, dir, eventName, payload, repo, server = "https://github.com", now = new Date().toISOString(), fetch = true, log = console.log }) {
-  const number = payload.pull_request?.number ?? (payload.issue?.pull_request ? payload.issue.number : null);
+  const number = await numberOf(client, payload);
   if (!number) {
     log("Not a pull request, so nothing to do.");
     return null;
