@@ -197,3 +197,13 @@ test("a finished signal run names its pull request, and one from a fork is found
   assert.equal(await numberOf(client, { issue: { number: 5, pull_request: {} } }), 5);
   assert.equal(await numberOf(client, { issue: { number: 5 } }), null, "a comment on an issue isn't a pull request");
 });
+
+test("each answer says whether it merges and how to take it back", () => {
+  const config = { team, owners, rules };
+  const found = evaluate({ body: block([fraud]), diff: DROP, tree: null, config, previous: null, event: null, now });
+  const body = renderComment({ ...found, team, blob: "b" });
+  assert.match(body, /relay:opt table-[a-z0-9-]+ A -->\n\n  Can merge once the other checks pass\. After that, a revert won't bring the data back\./);
+  assert.match(body, /relay:opt table-[a-z0-9-]+ B -->\n\n  Nothing merges\./);
+  // The tick's own line is still read back whole.
+  assert.deepEqual([...ticksIn(body.replace(/- \[ \] (\*\*B\.\*\* .*relay:opt table-)/, "- [x] $1")).values()].map((s) => [...s]), [["B"]]);
+});

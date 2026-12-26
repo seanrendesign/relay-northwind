@@ -64,6 +64,9 @@ function callBlock(call, n, { state, team, blob, form }) {
         ? `- [${picked ? "x" : " "}] **${option.key}.** ${option.text}${built} <!-- relay:opt ${call.id} ${option.key} -->`
         : `- **${option.key}.** ${option.text}${built}${picked ? " **Picked.**" : ""}`,
     );
+    // What the answer sets moving, on a line of its own under it, so the tick's own line stays as it is read back.
+    const then = option.then ?? (call.built && call.built !== option.key ? "The agent has to build this before it can merge." : "");
+    if (then) out.push("", `  ${then}`, "");
   }
   out.push("", status(call, answer, team, n, form), "");
   return out;

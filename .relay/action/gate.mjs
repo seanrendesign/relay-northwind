@@ -88,6 +88,11 @@ export function agentCalls(body) {
   return { calls, error: null };
 }
 
+// What each answer sets moving, said under it as Relay's app says it: whether it merges, and how to take it back.
+const GO_LASTS = "Can merge once the other checks pass. After that, a revert won't bring the data back.";
+const GO_BACK = "Can merge once the other checks pass. After that, a revert takes it back.";
+const HOLD = "Nothing merges. The agent has to change the pull request.";
+
 // A unified diff, file by file: the lines it adds, with their line numbers in the new file, and the lines it removes.
 export function fileDiffs(diff) {
   const files = new Map();
@@ -167,8 +172,8 @@ export function relayCalls({ diff, tree, rules = [] }) {
       kind: "confirm",
       question,
       options: [
-        { key: "A", text: reads.code.length ? `${go} anyway` : go, go: true },
-        { key: "B", text: "Not yet", hold: true },
+        { key: "A", text: reads.code.length ? `${go} anyway` : go, then: change.how === "rename" ? GO_BACK : GO_LASTS, go: true },
+        { key: "B", text: "Not yet", then: HOLD, hold: true },
       ],
       where: `${change.file}:${change.line}`,
       evidence: tableEvidence(change, reads),
@@ -187,8 +192,8 @@ export function relayCalls({ diff, tree, rules = [] }) {
       kind: rule.kind,
       question: rule.question,
       options: [
-        { key: "A", text: rule.go, go: true },
-        { key: "B", text: rule.hold, hold: true },
+        { key: "A", text: rule.go, then: GO_BACK, go: true },
+        { key: "B", text: rule.hold, then: HOLD, hold: true },
       ],
       where: first.added.length ? `${first.file}:${first.added[0].line}` : first.file,
       files: hit.map((f) => f.file),
