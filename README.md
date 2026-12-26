@@ -18,10 +18,17 @@ answered for whom.
    that code's owner, and anything that can't be undone to the engineer (`.relay/team.json`, `.relay/owners`,
    `.relay/rules.json`).
 4. Relay posts one comment with every call. A person answers by ticking an option, or by replying `/relay 1` and
-   their own words, which the agent then reads back as an option to tick. `/relay` alone makes Relay read the pull
+   their own words, which the agent then reads back as an option to tick. Under each option it says whether it lets
+   the change merge, and whether a revert can take it back. `/relay` alone makes Relay read the pull
    request again.
 5. The check named Relay asks for action until every call is answered and the code does what was picked. main
    requires it, so nothing merges before then.
+
+## The same questions in Relay's app
+
+Relay's app reads this repository's open pull requests and shows each one as a lane on its track. A question from
+Relay's comment opens there with the same options. Reading needs no sign-in. Answering from the app needs the
+engineer's own GitHub token, and arrives here as the reply `/relay 1 A`, so the record is the same either way.
 
 ## How it's built
 
